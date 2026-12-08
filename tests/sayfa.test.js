@@ -234,3 +234,10 @@ test('girişte yeni Açı logosu, kırpılmadan (2026-11-26)', () => {
   assert.ok(!/\.acilis-sembol \{[^}]*aspect-ratio/.test(css), 'logo hâlâ kırpılıyor');
   assert.ok(!/\.acilis-sembol \{[^}]*overflow: hidden/.test(css), 'logo hâlâ kırpılıyor');
 });
+
+// 2026-12-08: koyu mod eklentisi (Dark Reader) ve tarayıcının otomatik koyu modu siteyi karartmasın
+test('site hep açık renkli: Dark Reader kilidi ve yalnızca açık renk şeması', () => {
+  const bas = oku('index.html').split('</head>')[0];
+  assert.match(bas, /<meta name="darkreader-lock">/);
+  assert.match(bas, /<meta name="color-scheme" content="only light">/);
+});

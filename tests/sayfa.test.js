@@ -251,3 +251,9 @@ test('zemin koyu kum, kutular kum: krem ve beyaz çok parlaktı (kullanıcı se�
     assert.match(kural, /background: var\(--kutu\)/, secici + ' kum kutu rengi değil');
   }
 });
+
+test('Türkiye haritasında başlık haritanın altında, il ekranında üstte (2026-12-08)', () => {
+  assert.match(css, /body \{[^}]*display: flex; flex-direction: column;/);
+  assert.match(css, /main \{[^}]*width: 100%;/); // esnek kutuda main daralmasın
+  assert.match(css, /body:not\(\.il-modu\) \.ust \{[^}]*order: 1;/);
+});

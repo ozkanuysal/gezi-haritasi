@@ -43,6 +43,11 @@
     <div class="arac-cubugu">
       <button id="geri" type="button" hidden>← Türkiye</button>
       <h2 id="bolge-basligi"></h2>
+      <div class="arama" role="search">
+        <svg class="arama-simge" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="arama-kutusu" type="search" placeholder="Gezi ara: kelime, il, ülke…" autocomplete="off" spellcheck="false" aria-label="Gezi ara" aria-controls="arama-listesi" aria-expanded="false">
+        <ul id="arama-listesi" class="arama-listesi" role="listbox" hidden></ul>
+      </div>
       <div id="kart" class="kart" hidden>
         <strong id="kart-il"></strong>
         <span id="kart-bolge"></span>
@@ -346,5 +351,6 @@
   <script src="kure.js"></script>
   <script src="il-ekrani.js"></script>
   <script src="harita.js"></script>
+  <script src="arama.js"></script>
 </body>
 </html>

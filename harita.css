@@ -154,6 +154,29 @@ main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 }
 #turkiyeye-don[hidden], #kureyi-ac[hidden] { display: none; }
 
+/* Arama kutusu: haritanın üstündeki satırda; yazınca öneriler, Enter'da gezi açılır (arama.js). */
+.arama { position: relative; flex: 0 1 340px; min-width: 200px; }
+.arama-simge { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--soluk-yazi); pointer-events: none; }
+#arama-kutusu {
+  width: 100%; height: 44px; padding: 0 16px 0 42px;
+  font: inherit; color: var(--yazi);
+  background: var(--kutu); border: 1px solid var(--kenar); border-radius: 999px;
+}
+#arama-kutusu:focus { outline: 2px solid #002d72; outline-offset: 1px; }
+.arama-listesi {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; min-width: 260px;
+  max-height: 60vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--kutu); border: 1px solid var(--kenar); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+}
+.arama-listesi[hidden] { display: none; }
+.arama-secenek { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.arama-secenek.vurgulu { background: #002d72; color: #fff; }
+.arama-secenek.vurgulu .arama-yan { color: #dbe4f3; }
+.arama-ana { font-weight: 600; }
+.arama-yan { font-size: .85rem; color: var(--soluk-yazi); }
+.arama-baslik, .arama-mesaj { padding: 8px 10px; font-size: .9rem; color: var(--soluk-yazi); }
+
 #svg-turkiye-haritasi g[data-bolge] path {
   fill: var(--renk);
   stroke: #fff; stroke-width: .8px;
@@ -259,6 +282,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
   #geri:hover { background: #f0ede4; }
   #turkiyeye-don:hover, #kureyi-ac:hover { background: #0a3f94; }
   .kure-kart:hover { background: #eef3fb; border-color: #9fb3d6; }
+  .arama-secenek:not(.vurgulu):hover { background: #e2dccd; }
   .ilce:hover { filter: brightness(.88); }
   #svg-turkiye-haritasi.bolge-acik g[data-bolge]:hover path { filter: brightness(.85); }
 }
@@ -269,6 +293,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
   .kure-menu.kapali { bottom: 8px; }
   .ust h1 { font-size: 1.6rem; }
   .harita svg { aspect-ratio: 4 / 3; }
+  .arama { flex: 1 1 200px; }
   .il-adi { font-size: 30px; }
 }
 

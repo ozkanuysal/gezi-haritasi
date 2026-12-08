@@ -162,7 +162,7 @@ test('küre katmanı bitince silinmez, gizlenir; tekrar oynatılabilir', () => {
   const k = oku('kure.js');
   assert.ok(!/katman\.remove\(\)/.test(k), 'katman siliniyor');
   assert.match(k, /katman\.hidden = true/);
-  assert.match(k, /function ac\(\)/);
+  assert.match(k, /function ac\(ulke\)/); // 2026-12-08: aramadan ülkeyle açılabilir
   assert.match(k, /return \{ baslat, ac, destekleniyor \}/);
 });
 
@@ -256,4 +256,28 @@ test('Türkiye haritasında başlık haritanın altında, il ekranında üstte (
   assert.match(css, /body \{[^}]*display: flex; flex-direction: column;/);
   assert.match(css, /main \{[^}]*width: 100%;/); // esnek kutuda main daralmasın
   assert.match(css, /body:not\(\.il-modu\) \.ust \{[^}]*order: 1;/);
+});
+
+// 2026-12-08: arama kutusu (docs/superpowers/specs/2026-12-08-arama-design.md)
+test('arama kutusu haritanın üstündeki satırda: başlıktan sonra, il kartından önce', () => {
+  assert.match(html, /<div class="arac-cubugu">[\s\S]*id="bolge-basligi"[\s\S]*id="arama-kutusu"[\s\S]*id="arama-listesi"[\s\S]*id="kart"/);
+  assert.match(html, /<script src="harita\.js"><\/script>\s*<script src="arama\.js"><\/script>/);
+});
+
+test('küre bir ülkeyle açılabilir: KURE.ac(ulke) bilgi kartını açar', () => {
+  const kure = oku('kure.js');
+  assert.match(kure, /function ac\(ulke\)/);
+  assert.ok((kure.match(/bekleyenUlke/g) || []).length >= 3);
+  assert.match(kure, /ulkeyiAc\(u\)|ulkeyiAc\(bekleyen/);
+});
+
+test('arama.js: yurt dışı yalnızca küre varsa, klavye, Türkçe metinler', () => {
+  const a = oku('arama.js');
+  assert.match(a, /KURE\.destekleniyor\(\)/);
+  assert.match(a, /location\.hash = /);
+  assert.match(a, /KURE\.ac\(/);
+  for (const tus of ["'ArrowDown'", "'ArrowUp'", "'Escape'", "'Enter'"]) assert.ok(a.includes(tus), tus);
+  assert.ok(a.includes('Bu kelimeyle gezi bulunamadı'));
+  assert.ok(a.includes('Birden çok gezi bulundu, birini seç:'));
+  assert.match(html, /placeholder="Gezi ara: kelime, il, ülke…"/);
 });

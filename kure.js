@@ -376,6 +376,7 @@ void main() {
   const enKucukR = () => Math.min(gen(), yuk()) * 0.25;
   const enBuyukR = () => Math.min(gen(), yuk()) * 10;
   let ucusHedefi = null; // karta tıklayınca: { g0, g1, t0 }
+  let bekleyenUlke = null; // aramadan açılınca: ilk karede bu ülkenin kartı açılır, küre ona uçar
   const UCUS_MS = 900;
 
   // Soldaki menü (yurt dışı geziler, yurtdisi.js) ve kürede ülke işaretleri.
@@ -489,7 +490,7 @@ void main() {
     return { cx: gen() / 2, cy: ust / 2 };
   }
 
-  function ac() {
+  function ac(ulke) {
     if (!gl || !bitti) return;
     kur();
     katman.hidden = false;
@@ -499,6 +500,7 @@ void main() {
     cik.hidden = false;
     menu.hidden = !yurtdisi.length;
     bitti = false; etkilesimli = true; kullanici = false; gorunum = null; hiz = { x: 0, y: 0 }; ucusHedefi = null;
+    bekleyenUlke = ulke || null;
     boyutla();
     const bekleme = performance.now();
     (function bekle() {
@@ -523,6 +525,7 @@ void main() {
             gorunum = surukle(gorunum, hiz.x, hiz.y); // bırakınca yavaşlayarak kayar
             hiz = { x: hiz.x * 0.92, y: hiz.y * 0.92 };
           }
+          if (bekleyenUlke) { const u = bekleyenUlke; bekleyenUlke = null; ulkeyiAc(u); }
           const { cx, cy } = bakisMerkezi();
           const olcek = etiketOlcegi(gorunum.R, Math.min(gen(), yuk()));
           ciz({ lon: gorunum.lon, lat: gorunum.lat, R: gorunum.R, cx, cy });

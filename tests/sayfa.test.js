@@ -241,3 +241,7 @@ test('site hep açık renkli: Dark Reader kilidi ve yalnızca açık renk şemas
   assert.match(bas, /<meta name="darkreader-lock">/);
   assert.match(bas, /<meta name="color-scheme" content="only light">/);
 });
+
+test('zemin kum tonu: krem çok beyazdı (kullanıcı seçimi 2026-12-08)', () => {
+  assert.match(css, /--zemin: #e8e3d6;/);
+});

@@ -1,7 +1,8 @@
 // Arama kutusu (haritanın üstündeki satır): kelime yazıp Enter'a basınca ya da öneriyi seçince gezi açılır;
 // birden çok gezi uyarsa kısa liste çıkar. Arama mantığı cekirdek.js'te (aramaDizini, oneriler, aramaSonucu).
 (function () {
-  const { aramaDizini, oneriler, aramaSonucu, sadelestir, durumdanHash, bolgeBul, ilAdiSade } = GEZI;
+  const { aramaDizini, oneriler, aramaSonucu, sadelestir, durumdanHash, bolgeBul, ilAdiSade,
+    filtreliGeziler, filtreliYurtdisi } = GEZI;
   const kutu = document.getElementById('arama-kutusu');
   const liste = document.getElementById('arama-listesi');
 
@@ -10,10 +11,19 @@
     ilAdlari[g.dataset.plakakodu] = ilAdiSade(g.dataset.iladi);
   }
   // Yurt dışı geziler kürede açılır; küre yoksa (file://, WebGL yok, doku yüklenemedi) aramada da çıkmaz.
-  // Doku hatası sonradan anlaşıldığı için karar her aramada verilir.
-  const tamDizin = aramaDizini(GEZILER, YURTDISI_GEZILER, ilAdlari);
-  const yurticiDizin = aramaDizini(GEZILER, [], ilAdlari);
-  const dizin = () => location.protocol !== 'file:' && KURE.destekleniyor() ? tamDizin : yurticiDizin;
+  // Doku hatası sonradan anlaşıldığı için karar her aramada verilir. Seçili filtre (filtre.js) aramayı da daraltır;
+  // il ekranında filtre görünmediği için orada bütün gezilerde aranır.
+  const onbellek = new Map();
+  function dizin() {
+    const filtre = document.body.classList.contains('il-modu') ? 'tum' : document.body.dataset.filtre || 'tum';
+    const kure = location.protocol !== 'file:' && KURE.destekleniyor();
+    const anahtar = `${filtre}|${kure}`;
+    if (!onbellek.has(anahtar)) {
+      onbellek.set(anahtar, aramaDizini(filtreliGeziler(GEZILER, filtre),
+        kure ? filtreliYurtdisi(YURTDISI_GEZILER, filtre) : [], ilAdlari));
+    }
+    return onbellek.get(anahtar);
+  }
 
   let secenekler = []; // listedeki satırlar: { ana, yan, is }
   let vurgu = -1;
@@ -119,6 +129,7 @@
     }
   });
 
+  document.addEventListener('filtre', kapat);
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('.arama')) kapat();
   });

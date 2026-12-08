@@ -307,3 +307,29 @@ test('kartlarda katılım etiketi: il ekranı ve küre bilgi kartı', () => {
   assert.match(css, /\.katilim--zorunlu \{/);
   assert.match(css, /\.katilim--opsiyonel \{/);
 });
+
+// 2026-12-08: gezi türü filtresi (docs/superpowers/specs/2026-12-08-filtre-design.md)
+test('filtre düğmeleri araç çubuğunda, sırayla beş tür', () => {
+  const blok = html.match(/<div id="filtreler"[\s\S]*?<\/div>/);
+  assert.ok(blok, 'filtre satırı yok');
+  assert.match(html, /<div class="arac-cubugu">[\s\S]*<div id="filtreler"[\s\S]*?<\/div>\s*<\/div>\s*<div class="harita">/);
+  const dugmeler = [...blok[0].matchAll(/data-filtre="([^"]+)" aria-pressed="(true|false)">([^<]+)</g)].map(m => [m[1], m[2], m[3]]);
+  assert.deepEqual(dugmeler, [
+    ['tum', 'true', 'Tüm geziler'], ['yurt-ici', 'false', 'Yurt içi'], ['sehir-ici', 'false', 'Şehir içi'],
+    ['sehir-disi', 'false', 'Şehir dışı'], ['yurt-disi', 'false', 'Yurt dışı'],
+  ]);
+  assert.match(html, /<script src="arama\.js"><\/script>\s*<script src="filtre\.js"><\/script>/);
+  assert.match(css, /body\.il-modu \.filtreler \{[^}]*display: none/);
+});
+
+test('filtre: harita etiketleri, arama ve küre seçime uyar', () => {
+  const h = oku('harita.js'), a = oku('arama.js'), f = oku('filtre.js');
+  assert.match(h, /addEventListener\('filtre'/);
+  assert.match(h, /filtreliGeziler\(/);
+  assert.match(a, /filtreliGeziler\(/);
+  assert.match(a, /filtreliYurtdisi\(/);
+  assert.match(a, /il-modu/); // il ekranında filtre görünmez, arama hepsinde arar
+  assert.match(f, /new CustomEvent\('filtre'/);
+  assert.match(f, /KURE\.ac\(\)/);
+  assert.match(f, /location\.protocol !== 'file:' && KURE\.destekleniyor\(\)/);
+});

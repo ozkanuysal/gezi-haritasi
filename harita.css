@@ -170,6 +170,16 @@ main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
 }
 .arama-listesi[hidden] { display: none; }
+
+/* Gezi türü filtresi (filtre.js): araç çubuğunun içinde kendi satırı; il ekranında yok. */
+.filtreler { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+body.il-modu .filtreler { display: none; }
+.filtreler button {
+  font: inherit; font-size: .95rem; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); cursor: pointer;
+}
+.filtreler button[aria-pressed="true"] { background: #002d72; border-color: #002d72; color: #fff; }
+.filtreler button[hidden] { display: none; }
 .arama-secenek { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .arama-secenek.vurgulu { background: #002d72; color: #fff; }
 .arama-secenek.vurgulu .arama-yan { color: #dbe4f3; }
@@ -287,6 +297,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
   #turkiyeye-don:hover, #kureyi-ac:hover { background: #0a3f94; }
   .kure-kart:hover { background: #eef3fb; border-color: #9fb3d6; }
   .arama-secenek:not(.vurgulu):hover { background: #e2dccd; }
+  .filtreler button[aria-pressed="false"]:hover { background: #e2dccd; }
   .ilce:hover { filter: brightness(.88); }
   #svg-turkiye-haritasi.bolge-acik g[data-bolge]:hover path { filter: brightness(.85); }
 }

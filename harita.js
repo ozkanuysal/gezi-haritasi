@@ -1,6 +1,7 @@
 // Haritayı sayfaya bağlar: olayları cekirdek.js'e verir, çıkan durumu ciz() ile çizer.
 (function () {
-  const { bolgeBul, ilAdiSade, sonrakiDurum, kutuBirlestir, ilEkraniMi, hashtenDurum, durumdanHash, etiketYeri } = GEZI;
+  const { bolgeBul, ilAdiSade, sonrakiDurum, kutuBirlestir, ilEkraniMi, hashtenDurum, durumdanHash, etiketYeri,
+    filtreliGeziler } = GEZI;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GECIS_MS = 500;
 
@@ -132,9 +133,11 @@
     svg.classList.toggle('bolge-acik', !!bolge);
     document.body.classList.toggle('il-modu', ilde);
     if (bolge) { bolgeVurgula(uzerindeki, false); uzerindeki = null; }
-    // Bölge açıkken yalnızca o bölgedeki gezili illerin etiketi görünür.
+    // Bölge açıkken yalnızca o bölgedeki, filtre seçiliyse (filtre.js) yalnızca o türde gezisi olan illerin etiketi görünür.
+    const filtrede = new Set(filtreliGeziler(GEZILER, document.body.dataset.filtre || 'tum').map(g => g.plaka));
     for (const g of ilEtiketleri.children) {
-      g.classList.toggle('gizli', !!bolge && bolgeBul(Number(g.dataset.plaka)) !== bolge);
+      const p = Number(g.dataset.plaka);
+      g.classList.toggle('gizli', (!!bolge && bolgeBul(p) !== bolge) || !filtrede.has(p));
     }
     zeminleriBoyutla();
     for (const g of ilGruplari) {
@@ -172,6 +175,7 @@
   geri.addEventListener('click', () => uygula(ilEkraniMi(durum) ? { tur: 'bolgeye-don' } : { tur: 'geri' }));
   turkiyeyeDon.addEventListener('click', () => uygula({ tur: 'geri' }));
   kureyiAc.addEventListener('click', () => KURE.ac());
+  document.addEventListener('filtre', () => ciz(false));
   window.addEventListener('hashchange', () => {
     if (durumdanHash(hashtenDurum(location.hash)) !== durumdanHash(durum)) uygula({ tur: 'hash', hash: location.hash });
   });

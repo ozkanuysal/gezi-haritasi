@@ -9,8 +9,11 @@
   for (const g of document.querySelectorAll('#svg-turkiye-haritasi g[data-plakakodu]')) {
     ilAdlari[g.dataset.plakakodu] = ilAdiSade(g.dataset.iladi);
   }
-  // Yurt dışı geziler kürede açılır; küre yoksa (ör. file://) aramada da çıkmaz.
-  const dizin = aramaDizini(GEZILER, KURE.destekleniyor() ? YURTDISI_GEZILER : [], ilAdlari);
+  // Yurt dışı geziler kürede açılır; küre yoksa (file://, WebGL yok, doku yüklenemedi) aramada da çıkmaz.
+  // Doku hatası sonradan anlaşıldığı için karar her aramada verilir.
+  const tamDizin = aramaDizini(GEZILER, YURTDISI_GEZILER, ilAdlari);
+  const yurticiDizin = aramaDizini(GEZILER, [], ilAdlari);
+  const dizin = () => location.protocol !== 'file:' && KURE.destekleniyor() ? tamDizin : yurticiDizin;
 
   let secenekler = []; // listedeki satırlar: { ana, yan, is }
   let vurgu = -1;
@@ -59,35 +62,37 @@
     kutu.setAttribute('aria-activedescendant', `arama-secenek-${vurgu}`);
   }
 
+  function mesaj(metin) {
+    liste.replaceChildren(el('li', 'arama-mesaj', metin));
+    secenekler = [];
+    vurgu = -1;
+    liste.hidden = false;
+    kutu.setAttribute('aria-expanded', 'true');
+  }
+
   // Gezi açılır: yurt içi il ekranı (adres), yurt dışı küre (ilgili ülke ve bilgi kartı).
   function git(h) {
+    if (h.tur === 'yurtdisi') {
+      // Küre açılamazsa (açılış küresi sürüyor ya da zaten açık) ekran ve kutu olduğu gibi kalır.
+      if (!KURE.ac(h.ulke)) return mesaj('Küre şu an açılamıyor, biraz sonra yeniden dene');
+      if (location.hash.length > 1) location.hash = ''; // küreden dönünce Türkiye haritası görünsün
+    } else {
+      location.hash = durumdanHash({ bolge: bolgeBul(h.plaka), plaka: h.plaka });
+    }
     kapat();
     kutu.value = '';
     kutu.blur();
-    if (h.tur === 'il') {
-      location.hash = durumdanHash({ bolge: bolgeBul(h.plaka), plaka: h.plaka });
-      return;
-    }
-    if (location.hash.length > 1) location.hash = ''; // küreden dönünce Türkiye haritası görünsün
-    KURE.ac(h.ulke);
   }
 
   function hedefleriAc(hedefler) {
-    if (!hedefler.length) {
-      liste.replaceChildren(el('li', 'arama-mesaj', 'Bu kelimeyle gezi bulunamadı'));
-      secenekler = [];
-      vurgu = -1;
-      liste.hidden = false;
-      kutu.setAttribute('aria-expanded', 'true');
-      return;
-    }
+    if (!hedefler.length) return mesaj('Bu kelimeyle gezi bulunamadı');
     if (hedefler.length === 1) return git(hedefler[0]);
     goster('Birden çok gezi bulundu, birini seç:', hedefler.map(h => ({ ana: h.baslik, yan: h.alt, is: () => git(h) })));
   }
 
   // Yazarken: eşleşen kelimeler öneri olarak; seçince o kelimenin gezisi açılır.
   kutu.addEventListener('input', () => {
-    const t = oneriler(kutu.value, dizin);
+    const t = oneriler(kutu.value, dizin());
     if (!t.length) return kapat();
     goster(null, t.map(x => {
       const h = x.hedefler[0];
@@ -107,7 +112,7 @@
       e.preventDefault();
       if (vurgu >= 0) return secenekler[vurgu].is();
       if (sadelestir(kutu.value).length < 2) return;
-      hedefleriAc(aramaSonucu(kutu.value, dizin));
+      hedefleriAc(aramaSonucu(kutu.value, dizin()));
     } else if (e.key === 'Escape' && !liste.hidden) {
       e.preventDefault();
       kapat();

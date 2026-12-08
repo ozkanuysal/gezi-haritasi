@@ -281,3 +281,19 @@ test('arama.js: yurt dışı yalnızca küre varsa, klavye, Türkçe metinler', 
   assert.ok(a.includes('Birden çok gezi bulundu, birini seç:'));
   assert.match(html, /placeholder="Gezi ara: kelime, il, ülke…"/);
 });
+
+// İnceleme (2026-12-08): küre yokken yurt dışı çıkmasın; küre açılamazsa arama ve ekran kaybolmasın
+test('arama: yurt dışı sonuçlar arama anında karar verilir, file:// ile hiç çıkmaz', () => {
+  const a = oku('arama.js');
+  assert.ok(!/aramaDizini\([^)]*KURE\.destekleniyor\(\)/.test(a), 'karar yükleme anında veriliyor');
+  assert.match(a, /location\.protocol !== 'file:' && KURE\.destekleniyor\(\)/);
+});
+
+test('arama: küre açılamazsa ekran ve kutu olduğu gibi kalır, mesaj çıkar', () => {
+  const k = oku('kure.js');
+  assert.match(k, /function ac\(ulke\) \{\s*if \(!gl \|\| !bitti\) return false;/);
+  assert.match(k, /\}\)\(\);\s*return true;\s*\}\s*function kapat\(\)/);
+  const a = oku('arama.js');
+  assert.match(a, /if \(!KURE\.ac\(h\.ulke\)\) return mesaj\('Küre şu an açılamıyor, biraz sonra yeniden dene'\);/);
+  assert.ok(a.indexOf('KURE.ac(h.ulke)') < a.indexOf("location.hash = ''"), 'adres küre açılmadan siliniyor');
+});

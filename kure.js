@@ -491,7 +491,7 @@ void main() {
   }
 
   function ac(ulke) {
-    if (!gl || !bitti) return;
+    if (!gl || !bitti) return false; // açılış küresi sürüyor ya da zaten açık
     kur();
     katman.hidden = false;
     katman.style.transition = '';
@@ -541,6 +541,7 @@ void main() {
         requestAnimationFrame(kare);
       })(t0);
     })();
+    return true;
   }
 
   function kapat() {

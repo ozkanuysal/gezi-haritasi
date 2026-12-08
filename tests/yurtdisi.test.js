@@ -23,3 +23,7 @@ test('Almanya-Hollanda gezisi tablodaki değerlerle', () => {
   assert.equal(g.fotograf.yazar, 'Trougnouf (Benoit Brummer)');
   assert.equal(g.fotograf.lisans, 'CC BY 4.0');
 });
+
+test('katılım (2026-12-08): Almanya-Hollanda opsiyonel', () => {
+  assert.equal(YURTDISI[0].zorunlu, false);
+});

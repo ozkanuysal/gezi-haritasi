@@ -5,6 +5,7 @@ const YURTDISI_GEZILER = [
   {
     ad: 'Almanya-Hollanda Matematik, Sanat ve Kültür Gezisi',
     tur: 'Yurt dışı',
+    zorunlu: false, // kartta "Opsiyonel" etiketi (kullanıcı, 2026-12-08)
     hafta: 28, // okul yılının haftası
     sinif: '5-6',
     ders: 'Matematik & Sanat',

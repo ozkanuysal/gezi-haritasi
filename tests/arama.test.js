@@ -37,7 +37,7 @@ test('yurt dışı: şehir ya da ülke adıyla o ülke, gezi kelimesiyle ilk ül
   assert.deepEqual(ara('almanya').map(h => h.ulke), ['Almanya']);
   assert.deepEqual(ara('hollanda').map(h => h.ulke), ['Hollanda']);
   assert.deepEqual(ara('sanat').map(h => h.ulke), ['Almanya']);
-  assert.match(ara('amsterdam')[0].alt, /^Almanya · Hollanda · 5-6\. sınıf · Matematik & Sanat$/);
+  assert.match(ara('amsterdam')[0].alt, /^Almanya · Hollanda · 5-6\. sınıf · Matematik & Sanat · Opsiyonel$/);
 });
 
 test('tek harf, boşluk ya da gezisi olmayan yer: sonuç yok', () => {
@@ -66,7 +66,7 @@ test('katılım etiketi: zorunlu, opsiyonel, belirtilmemişse yok', () => {
   assert.equal(katilimEtiketi({ zorunlu: false }), 'Opsiyonel');
   assert.equal(katilimEtiketi({}), null);
   assert.match(ara('mevlana')[0].alt, / · Opsiyonel$/);
-  assert.match(ara('amsterdam')[0].alt, /Matematik & Sanat$/); // yurt dışı için henüz belirtilmedi
+  assert.match(ara('amsterdam')[0].alt, / · Opsiyonel$/);
 });
 
 test('filtre: türe göre yurt içi ve yurt dışı geziler', () => {

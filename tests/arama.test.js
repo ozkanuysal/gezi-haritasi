@@ -86,3 +86,41 @@ test('filtre: türe göre yurt içi ve yurt dışı geziler', () => {
   const d = aramaDizini(filtreliGeziler(G, 'sehir-disi'), filtreliYurtdisi(Y, 'sehir-disi'), { 34: 'İstanbul', 42: 'Konya' });
   assert.deepEqual(aramaSonucu('kültür', d).map(h => h.plaka), [42]);
 });
+
+test('sınıf filtresi: aralık kesişimi; 7. sınıf seçilince 5, 6 ve 5-6 gezileri gelmez', () => {
+  const { sinifAraligi, sinifaUyar, sinifYazisi, filtreliGeziler, filtreliYurtdisi } = require('../cekirdek.js');
+  const G = require('../geziler.js'), Y = require('../yurtdisi.js');
+  assert.deepEqual(sinifAraligi(4), [4, 4]);
+  assert.deepEqual(sinifAraligi('5-6'), [5, 6]);
+  assert.deepEqual(sinifAraligi('9 - 12'), [9, 12]);
+  assert.deepEqual(sinifAraligi('Okul öncesi'), [0, 0]);
+  assert.equal(sinifAraligi('abc'), null);
+  const konya = { sinif: 6 }, yd = { sinif: '5-6' }, ist = { sinif: 4 }, bilinmez = { sinif: 'abc' };
+  assert.equal(sinifaUyar(konya, '7'), false);
+  assert.equal(sinifaUyar(konya, '6'), true);
+  assert.equal(sinifaUyar(konya, 'ortaokul'), true);
+  assert.equal(sinifaUyar(konya, 'ilkokul'), false);
+  assert.equal(sinifaUyar(yd, '7'), false);
+  assert.equal(sinifaUyar(yd, '5'), true);
+  assert.equal(sinifaUyar(ist, 'ilkokul'), true);
+  assert.equal(sinifaUyar(ist, 'okul-oncesi'), false);
+  assert.equal(sinifaUyar({ sinif: 'Okul öncesi' }, 'okul-oncesi'), true);
+  assert.equal(sinifaUyar(konya, 'tum'), true);
+  assert.equal(sinifaUyar(konya, 'xyz'), true); // bilinmeyen seçim → hepsi
+  assert.equal(sinifaUyar(bilinmez, 'tum'), true);
+  assert.equal(sinifaUyar(bilinmez, 'ortaokul'), false);
+  const p = (f, s) => filtreliGeziler(G, f, s).map(g => g.plaka);
+  assert.deepEqual(p('tum', '7'), []);
+  assert.deepEqual(p('tum', 'ilkokul'), [34]);
+  assert.deepEqual(p('sehir-disi', '6'), [42]);
+  assert.deepEqual(p('sehir-ici', '6'), []);
+  assert.deepEqual(p('tum'), [34, 42]);
+  assert.equal(filtreliYurtdisi(Y, 'tum', '7').length, 0);
+  assert.equal(filtreliYurtdisi(Y, 'yurt-disi', '6').length, 1);
+  assert.equal(filtreliYurtdisi(Y, 'sehir-ici', '6').length, 0);
+  assert.equal(sinifYazisi(4), '4. sınıf');
+  assert.equal(sinifYazisi('5-6'), '5-6. sınıf');
+  assert.equal(sinifYazisi('Okul öncesi'), 'Okul öncesi');
+  const d = aramaDizini(filtreliGeziler(G, 'tum', '7'), filtreliYurtdisi(Y, 'tum', '7'), { 34: 'İstanbul', 42: 'Konya' });
+  assert.deepEqual(aramaSonucu('kültür', d), []);
+});

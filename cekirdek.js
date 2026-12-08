@@ -87,16 +87,44 @@ const GEZI = (function () {
       .replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  // Gezi türü filtresi (filtre.js düğmeleri): tum, yurt-ici, sehir-ici, sehir-disi, yurt-disi; bilinmeyen → hepsi.
-  function filtreliGeziler(gezilerListesi, filtre) {
-    if (filtre === 'yurt-disi') return [];
-    if (filtre === 'sehir-ici') return gezilerListesi.filter(g => g.tur === 'Şehir içi');
-    if (filtre === 'sehir-disi') return gezilerListesi.filter(g => g.tur === 'Şehir dışı');
-    return gezilerListesi;
+  // Gezinin sınıf aralığı: 4 → [4, 4], '5-6' → [5, 6], 'Okul öncesi' → [0, 0]; tanınmazsa null.
+  function sinifAraligi(sinif) {
+    if (typeof sinif === 'number') return [sinif, sinif];
+    const metin = String(sinif);
+    if (sadelestir(metin).includes('okul oncesi')) return [0, 0];
+    const a = metin.match(/(\d+)\s*-\s*(\d+)/);
+    if (a) return [Number(a[1]), Number(a[2])];
+    const b = metin.match(/\d+/);
+    return b ? [Number(b[0]), Number(b[0])] : null;
   }
 
-  function filtreliYurtdisi(yurtdisi, filtre) {
-    return ['yurt-ici', 'sehir-ici', 'sehir-disi'].includes(filtre) ? [] : yurtdisi;
+  // Sınıf filtresi (filtre.js dropdown'u): tum, okul-oncesi, ilkokul, ortaokul, lise ya da '1'…'12'.
+  const KADEMELER = { 'okul-oncesi': [0, 0], ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] };
+  function sinifaUyar(gezi, secim) {
+    const hedef = KADEMELER[secim] || (/^\d+$/.test(secim || '') ? [Number(secim), Number(secim)] : null);
+    if (!hedef) return true; // tum ya da bilinmeyen seçim → hepsi
+    const aralik = sinifAraligi(gezi.sinif);
+    return !!aralik && aralik[0] <= hedef[1] && hedef[0] <= aralik[1];
+  }
+
+  // Kartta sınıf yazısı: '4. sınıf', '5-6. sınıf'; okul öncesi gezide 'Okul öncesi'.
+  function sinifYazisi(sinif) {
+    const aralik = sinifAraligi(sinif);
+    return aralik && aralik[1] === 0 ? 'Okul öncesi' : `${sinif}. sınıf`;
+  }
+
+  // Gezi türü filtresi (filtre.js düğmeleri): tum, yurt-ici, sehir-ici, sehir-disi, yurt-disi; bilinmeyen → hepsi.
+  // Sınıf filtresiyle birlikte (ikisine de uyan geziler).
+  function filtreliGeziler(gezilerListesi, filtre, sinif = 'tum') {
+    if (filtre === 'yurt-disi') return [];
+    const turdeki = filtre === 'sehir-ici' ? gezilerListesi.filter(g => g.tur === 'Şehir içi')
+      : filtre === 'sehir-disi' ? gezilerListesi.filter(g => g.tur === 'Şehir dışı') : gezilerListesi;
+    return turdeki.filter(g => sinifaUyar(g, sinif));
+  }
+
+  function filtreliYurtdisi(yurtdisi, filtre, sinif = 'tum') {
+    if (['yurt-ici', 'sehir-ici', 'sehir-disi'].includes(filtre)) return [];
+    return yurtdisi.filter(g => sinifaUyar(g, sinif));
   }
 
   // Gezinin katılım etiketi: zorunlu: true → 'Zorunlu', false → 'Opsiyonel', yazılmamışsa yok.
@@ -118,12 +146,12 @@ const GEZI = (function () {
     };
     for (const g of gezilerListesi) {
       const il = ilAdlari[g.plaka] || '';
-      const hedef = { tur: 'il', plaka: g.plaka, baslik: g.mekan, alt: [il, `${g.sinif}. sınıf`, g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') };
+      const hedef = { tur: 'il', plaka: g.plaka, baslik: g.mekan, alt: [il, sinifYazisi(g.sinif), g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') };
       for (const k of [...g.anahtarKelimeler, g.mekan, il]) ekle(k, hedef);
     }
     for (const g of yurtdisi) {
       const hedef = ulke => ({ tur: 'yurtdisi', ulke, baslik: g.ad,
-        alt: [...g.ulkeler.map(u => u.ad), `${g.sinif}. sınıf`, g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') });
+        alt: [...g.ulkeler.map(u => u.ad), sinifYazisi(g.sinif), g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') });
       // Önce ülke ve şehirler: "hollanda" yazınca gezinin adındaki Almanya değil, Hollanda açılsın.
       for (const u of g.ulkeler) {
         ekle(u.ad, hedef(u.ad));
@@ -158,6 +186,7 @@ const GEZI = (function () {
     bolgeBul, ilAdiSade, hashtenBolge, sonrakiDurum, kutuBirlestir, etiketYeri,
     ilGezileri, ilEkraniMi, hashtenDurum, durumdanHash, projeksiyon,
     sadelestir, aramaDizini, oneriler, aramaSonucu, katilimEtiketi, filtreliGeziler, filtreliYurtdisi,
+    sinifAraligi, sinifaUyar, sinifYazisi,
   };
 })();
 

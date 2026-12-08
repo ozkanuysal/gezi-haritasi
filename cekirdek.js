@@ -87,6 +87,18 @@ const GEZI = (function () {
       .replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
+  // Gezi türü filtresi (filtre.js düğmeleri): tum, yurt-ici, sehir-ici, sehir-disi, yurt-disi; bilinmeyen → hepsi.
+  function filtreliGeziler(gezilerListesi, filtre) {
+    if (filtre === 'yurt-disi') return [];
+    if (filtre === 'sehir-ici') return gezilerListesi.filter(g => g.tur === 'Şehir içi');
+    if (filtre === 'sehir-disi') return gezilerListesi.filter(g => g.tur === 'Şehir dışı');
+    return gezilerListesi;
+  }
+
+  function filtreliYurtdisi(yurtdisi, filtre) {
+    return ['yurt-ici', 'sehir-ici', 'sehir-disi'].includes(filtre) ? [] : yurtdisi;
+  }
+
   // Gezinin katılım etiketi: zorunlu: true → 'Zorunlu', false → 'Opsiyonel', yazılmamışsa yok.
   function katilimEtiketi(g) {
     return g.zorunlu === true ? 'Zorunlu' : g.zorunlu === false ? 'Opsiyonel' : null;
@@ -145,7 +157,7 @@ const GEZI = (function () {
   return {
     bolgeBul, ilAdiSade, hashtenBolge, sonrakiDurum, kutuBirlestir, etiketYeri,
     ilGezileri, ilEkraniMi, hashtenDurum, durumdanHash, projeksiyon,
-    sadelestir, aramaDizini, oneriler, aramaSonucu, katilimEtiketi,
+    sadelestir, aramaDizini, oneriler, aramaSonucu, katilimEtiketi, filtreliGeziler, filtreliYurtdisi,
   };
 })();
 

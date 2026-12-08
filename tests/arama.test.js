@@ -68,3 +68,21 @@ test('katılım etiketi: zorunlu, opsiyonel, belirtilmemişse yok', () => {
   assert.match(ara('mevlana')[0].alt, / · Opsiyonel$/);
   assert.match(ara('amsterdam')[0].alt, /Matematik & Sanat$/); // yurt dışı için henüz belirtilmedi
 });
+
+test('filtre: türe göre yurt içi ve yurt dışı geziler', () => {
+  const { filtreliGeziler, filtreliYurtdisi } = require('../cekirdek.js');
+  const G = require('../geziler.js'), Y = require('../yurtdisi.js');
+  const p = f => filtreliGeziler(G, f).map(g => g.plaka);
+  assert.deepEqual(p('sehir-ici'), [34]);
+  assert.deepEqual(p('sehir-disi'), [42]);
+  assert.deepEqual(p('yurt-ici'), [34, 42]);
+  assert.deepEqual(p('tum'), [34, 42]);
+  assert.deepEqual(p('yurt-disi'), []);
+  assert.deepEqual(p('xyz'), [34, 42]);
+  assert.equal(filtreliYurtdisi(Y, 'sehir-ici').length, 0);
+  assert.equal(filtreliYurtdisi(Y, 'yurt-ici').length, 0);
+  assert.equal(filtreliYurtdisi(Y, 'yurt-disi').length, 1);
+  assert.equal(filtreliYurtdisi(Y, 'tum').length, 1);
+  const d = aramaDizini(filtreliGeziler(G, 'sehir-disi'), filtreliYurtdisi(Y, 'sehir-disi'), { 34: 'İstanbul', 42: 'Konya' });
+  assert.deepEqual(aramaSonucu('kültür', d).map(h => h.plaka), [42]);
+});

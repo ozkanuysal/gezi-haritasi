@@ -81,9 +81,66 @@ const GEZI = (function () {
     return adaylar.find(k => !engeller.some(e => cakisir(k, e))) || adaylar[0];
   }
 
+  // Arama: Türkçe büyük/küçük harf ve işaretler (â, ç, ş, ğ, ö, ü, ı) fark etmesin.
+  function sadelestir(metin) {
+    return String(metin).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  const hedefAnahtari = h => h.tur === 'il' ? `il:${h.plaka}` : `yd:${h.baslik}`;
+
+  // Aranabilen kelimeler: her biri açacağı gezilerle (hedefler). Aynı kelime iki gezideyse tek terimde birleşir.
+  function aramaDizini(gezilerListesi, yurtdisi, ilAdlari) {
+    const terimler = new Map();
+    const ekle = (metin, hedef) => {
+      const sade = sadelestir(metin);
+      if (!sade) return;
+      if (!terimler.has(sade)) terimler.set(sade, { metin, sade, hedefler: [] });
+      const t = terimler.get(sade);
+      if (!t.hedefler.some(h => hedefAnahtari(h) === hedefAnahtari(hedef))) t.hedefler.push(hedef);
+    };
+    for (const g of gezilerListesi) {
+      const il = ilAdlari[g.plaka] || '';
+      const hedef = { tur: 'il', plaka: g.plaka, baslik: g.mekan, alt: `${il} · ${g.sinif}. sınıf · ${g.ders}` };
+      for (const k of [...g.anahtarKelimeler, g.mekan, il]) ekle(k, hedef);
+    }
+    for (const g of yurtdisi) {
+      const hedef = ulke => ({ tur: 'yurtdisi', ulke, baslik: g.ad,
+        alt: `${g.ulkeler.map(u => u.ad).join(' · ')} · ${g.sinif}. sınıf · ${g.ders}` });
+      // Önce ülke ve şehirler: "hollanda" yazınca gezinin adındaki Almanya değil, Hollanda açılsın.
+      for (const u of g.ulkeler) {
+        ekle(u.ad, hedef(u.ad));
+        for (const s of u.sehirler || []) ekle(s.ad, hedef(u.ad));
+      }
+      for (const k of [g.ad, ...g.anahtarKelimeler]) ekle(k, hedef(g.ulkeler[0].ad));
+    }
+    return [...terimler.values()];
+  }
+
+  // Yazarken önerilecek kelimeler: önce yazılanla başlayanlar.
+  function oneriler(sorgu, dizin, adet = 8) {
+    const q = sadelestir(sorgu);
+    if (q.length < 2) return [];
+    const uyan = dizin.filter(t => t.sade.includes(q));
+    return [...uyan.filter(t => t.sade.startsWith(q)), ...uyan.filter(t => !t.sade.startsWith(q))].slice(0, adet);
+  }
+
+  // Enter'a basınca: yazılanı içeren bütün kelimelerin gezileri, tekrarsız.
+  function aramaSonucu(sorgu, dizin) {
+    const q = sadelestir(sorgu);
+    if (q.length < 2) return [];
+    const sonuc = [];
+    for (const t of dizin) {
+      if (!t.sade.includes(q)) continue;
+      for (const h of t.hedefler) if (!sonuc.some(x => hedefAnahtari(x) === hedefAnahtari(h))) sonuc.push(h);
+    }
+    return sonuc;
+  }
+
   return {
     bolgeBul, ilAdiSade, hashtenBolge, sonrakiDurum, kutuBirlestir, etiketYeri,
     ilGezileri, ilEkraniMi, hashtenDurum, durumdanHash, projeksiyon,
+    sadelestir, aramaDizini, oneriler, aramaSonucu,
   };
 })();
 

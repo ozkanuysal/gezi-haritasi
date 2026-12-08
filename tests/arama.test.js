@@ -1,0 +1,61 @@
+// Arama kutusunun saf mantığı (cekirdek.js): kelime yazınca gezi bulunur, Türkçe harf farkı yok.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { sadelestir, aramaDizini, oneriler, aramaSonucu } = require('../cekirdek.js');
+const dizin = aramaDizini(require('../geziler.js'), require('../yurtdisi.js'), { 34: 'İstanbul', 42: 'Konya' });
+const ara = s => aramaSonucu(s, dizin);
+
+test('sadelestir: büyük harf, şapka, Türkçe harfler ve işaretler fark etmez', () => {
+  assert.equal(sadelestir('İSTANBUL'), 'istanbul');
+  assert.equal(sadelestir('Mevlânâ Müzesi'), 'mevlana muzesi');
+  assert.equal(sadelestir('  Kültür-lerarası  '), 'kultur lerarasi');
+  assert.equal(sadelestir('ışık'), 'isik');
+});
+
+test('anahtar kelime tek geziyi bulur: pil → Santral İstanbul', () => {
+  assert.deepEqual(ara('pil'), [
+    { tur: 'il', plaka: 34, baslik: 'Santral İstanbul', alt: 'İstanbul · 4. sınıf · Fen Bilimleri' },
+  ]);
+  assert.deepEqual(ara('elektrik').map(h => h.plaka), [34]);
+});
+
+test('il ve mekân adı da bulur, harf farkı olmadan', () => {
+  assert.deepEqual(ara('MEVLANA').map(h => h.plaka), [42]);
+  assert.deepEqual(ara('istanbul').map(h => h.plaka), [34]);
+});
+
+test('iki geziye uyan kelime: iki sonuç, önce yurt içi', () => {
+  const s = ara('kültür');
+  assert.equal(s.length, 2);
+  assert.equal(s[0].plaka, 42);
+  assert.equal(s[1].tur, 'yurtdisi');
+  assert.equal(s[1].baslik, 'Almanya-Hollanda Matematik, Sanat ve Kültür Gezisi');
+});
+
+test('yurt dışı: şehir ya da ülke adıyla o ülke, gezi kelimesiyle ilk ülke', () => {
+  assert.deepEqual(ara('amsterdam').map(h => [h.tur, h.ulke]), [['yurtdisi', 'Hollanda']]);
+  assert.deepEqual(ara('almanya').map(h => h.ulke), ['Almanya']);
+  assert.deepEqual(ara('hollanda').map(h => h.ulke), ['Hollanda']);
+  assert.deepEqual(ara('sanat').map(h => h.ulke), ['Almanya']);
+  assert.match(ara('amsterdam')[0].alt, /^Almanya · Hollanda · 5-6\. sınıf · Matematik & Sanat$/);
+});
+
+test('tek harf, boşluk ya da gezisi olmayan yer: sonuç yok', () => {
+  assert.deepEqual(ara('p'), []);
+  assert.deepEqual(ara('  '), []);
+  assert.deepEqual(ara('ankara'), []);
+});
+
+test('öneriler: içerenler, önce bununla başlayanlar, en çok 8', () => {
+  const kul = oneriler('kul', dizin);
+  assert.ok(kul.length > 0);
+  assert.ok(kul.every(t => t.sade.includes('kul')));
+  assert.ok(oneriler('kultur', dizin).length <= 8);
+  assert.ok(oneriler('mev', dizin)[0].sade.startsWith('mev'));
+  assert.deepEqual(oneriler('k', dizin), []);
+});
+
+test('öneri kendi gezisine gider: "kültürel miras" yalnızca Konya', () => {
+  const t = oneriler('kültürel miras', dizin).find(x => x.metin === 'kültürel miras');
+  assert.deepEqual(t.hedefler.map(h => h.plaka), [42]);
+});

@@ -377,5 +377,8 @@ test('sınıf filtresi: seçime uymayan ülkelerin işareti ve kartı kürede a�
 });
 
 test('aramadan özellikle istenen ülke, filtre gizlese de kürede açılır', () => {
-  assert.match(oku('kure.js'), /bekleyenUlke = ulke \|\| null;\s*if \(ulke\) gizliUlkeler\.delete\(ulke\);/);
+  const k = oku('kure.js');
+  // İnceleme: istisna bütün geziyi kapsar (ülkeleri, menü kartı) ve bir sonraki açılışa taşınmaz.
+  assert.match(k, /bekleyenUlke = ulke \|\| null;\s*menuyuSuz\(\);[^\n]*\n\s*if \(ulke\) geziyiGoster\(ulke\);/);
+  assert.match(k, /function geziyiGoster\(ulke\) \{[\s\S]*?for \(const u of g\.ulkeler\) gizliUlkeler\.delete\(u\.ad\);[\s\S]*?m\.kart\.hidden = false;[\s\S]*?menuBos\.hidden = true;/);
 });

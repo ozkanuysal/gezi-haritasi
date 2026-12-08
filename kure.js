@@ -449,6 +449,14 @@ void main() {
   }
   menuyuSuz();
   document.addEventListener('filtre', menuyuSuz);
+  // Aramadan özellikle istenen ülkenin gezisi, filtre gizlese de bu açılışta bütünüyle görünür (ülkeleri, menü kartı).
+  function geziyiGoster(ulke) {
+    const g = yurtdisi.find(x => x.ulkeler.some(u => u.ad === ulke));
+    if (!g) return;
+    for (const u of g.ulkeler) gizliUlkeler.delete(u.ad);
+    for (const m of menuKartlari) if (m.g === g) m.kart.hidden = false;
+    menuBos.hidden = true;
+  }
 
   // Sağdaki bilgi kartı: kürede ülkeye (etikete ya da toprağına) tıklayınca o gezinin ayrıntısı.
   function bilgiKartiniDoldur(g, ulke) {
@@ -523,7 +531,8 @@ void main() {
     menu.hidden = !yurtdisi.length;
     bitti = false; etkilesimli = true; kullanici = false; gorunum = null; hiz = { x: 0, y: 0 }; ucusHedefi = null;
     bekleyenUlke = ulke || null;
-    if (ulke) gizliUlkeler.delete(ulke); // aramadan özellikle istendi: filtre gizlese de açılsın
+    menuyuSuz(); // önceki aramanın istisnası bu açılışa taşınmasın
+    if (ulke) geziyiGoster(ulke);
     boyutla();
     const bekleme = performance.now();
     (function bekle() {

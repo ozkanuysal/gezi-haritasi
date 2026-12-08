@@ -124,3 +124,12 @@ test('sınıf filtresi: aralık kesişimi; 7. sınıf seçilince 5, 6 ve 5-6 gez
   const d = aramaDizini(filtreliGeziler(G, 'tum', '7'), filtreliYurtdisi(Y, 'tum', '7'), { 34: 'İstanbul', 42: 'Konya' });
   assert.deepEqual(aramaSonucu('kültür', d), []);
 });
+
+test('sınıf aralığı farklı yazımlarla: uzun tire, eğik çizgi, "ve", ters sıra', () => {
+  const { sinifAraligi, sinifaUyar } = require('../cekirdek.js');
+  assert.deepEqual(sinifAraligi('5–6'), [5, 6]);
+  assert.deepEqual(sinifAraligi('5/6'), [5, 6]);
+  assert.deepEqual(sinifAraligi('5 ve 6'), [5, 6]);
+  assert.deepEqual(sinifAraligi('6-5'), [5, 6]);
+  assert.equal(sinifaUyar({ sinif: '5–6' }, '6'), true);
+});

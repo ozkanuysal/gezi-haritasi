@@ -92,8 +92,9 @@ const GEZI = (function () {
     if (typeof sinif === 'number') return [sinif, sinif];
     const metin = String(sinif);
     if (sadelestir(metin).includes('okul oncesi')) return [0, 0];
-    const a = metin.match(/(\d+)\s*-\s*(\d+)/);
-    if (a) return [Number(a[1]), Number(a[2])];
+    // Aralık: 5-6, 5–6 (uzun tire), 5/6, 5 ve 6; ters yazılsa da küçükten büyüğe.
+    const a = metin.match(/(\d+)\s*(?:[-–—\/]|ve)\s*(\d+)/);
+    if (a) return [Math.min(a[1], a[2]), Math.max(a[1], a[2])];
     const b = metin.match(/\d+/);
     return b ? [Number(b[0]), Number(b[0])] : null;
   }

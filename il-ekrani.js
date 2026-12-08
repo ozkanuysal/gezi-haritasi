@@ -93,7 +93,7 @@ const IL_EKRANI = (function () {
     const katilim = GEZI.katilimEtiketi(g); // Zorunlu / Opsiyonel
     if (katilim) k.append(el('span', `katilim katilim--${katilim.toLowerCase()}`, katilim));
     k.append(el('p', 'gezi-bilgi', `${g.tur} · ${g.hafta}. hafta`),
-      el('p', 'gezi-bilgi', `${g.sinif}. sınıf · ${g.ders}`),
+      el('p', 'gezi-bilgi', `${GEZI.sinifYazisi(g.sinif)} · ${g.ders}`),
       el('h4', null, 'Anahtar kelimeler'));
     const anahtarlar = el('ul', 'anahtarlar');
     for (const a of g.anahtarKelimeler) anahtarlar.appendChild(el('li', null, a));

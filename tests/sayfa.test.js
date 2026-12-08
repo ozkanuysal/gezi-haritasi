@@ -341,3 +341,41 @@ test('filtre: küre açılamazsa seçim ve ekran değişmez; arama yurt dışın
   assert.ok(f.indexOf('KURE.ac()') < f.indexOf("location.hash = ''"), 'adres küre açılmadan siliniyor');
   assert.match(a, /filtre === 'yurt-disi' && !kure/);
 });
+
+// 2026-12-08: sınıf filtresi (docs/superpowers/specs/2026-12-08-sinif-filtresi-design.md)
+test('sınıf dropdown filtre satırında: gruplar ve seçenekler sırayla', () => {
+  const sec = html.match(/<select id="sinif-secimi"[\s\S]*?<\/select>/);
+  assert.ok(sec, 'sınıf dropdown yok');
+  assert.match(html, /<div id="filtreler"[\s\S]*data-filtre="yurt-disi"[\s\S]*<select id="sinif-secimi"/);
+  assert.deepEqual([...sec[0].matchAll(/<optgroup label="([^"]+)"/g)].map(m => m[1]), ['Okul öncesi', 'İlkokul', 'Ortaokul', 'Lise']);
+  const degerler = [...sec[0].matchAll(/<option value="([^"]+)">([^<]+)</g)].map(m => [m[1], m[2]]);
+  const sinif = n => [String(n), `${n}. sınıf`];
+  assert.deepEqual(degerler, [['tum', 'Sınıf: Tümü'], ['okul-oncesi', 'Okul öncesi'],
+    ['ilkokul', 'Tüm ilkokul (1–4)'], sinif(1), sinif(2), sinif(3), sinif(4),
+    ['ortaokul', 'Tüm ortaokul (5–8)'], sinif(5), sinif(6), sinif(7), sinif(8),
+    ['lise', 'Tüm lise (9–12)'], sinif(9), sinif(10), sinif(11), sinif(12)]);
+});
+
+test('sınıf filtresi: harita, arama, küre menüsü ve kartlar', () => {
+  const f = oku('filtre.js'), h = oku('harita.js'), a = oku('arama.js'), k = oku('kure.js'), i = oku('il-ekrani.js');
+  assert.match(f, /addEventListener\('change'/);
+  assert.match(f, /dataset\.sinif = /);
+  assert.match(h, /filtreliGeziler\(GEZILER, [^)]*dataset\.sinif/);
+  assert.match(a, /dataset\.sinif/);
+  assert.match(k, /filtreliYurtdisi\(/);
+  assert.match(k, /addEventListener\('filtre'/);
+  assert.ok(k.includes('Bu seçimde yurt dışı gezi yok'));
+  assert.match(k, /sinifYazisi\(g\.sinif\)/);
+  assert.match(i, /sinifYazisi\(g\.sinif\)/);
+});
+
+test('sınıf filtresi: seçime uymayan ülkelerin işareti ve kartı kürede açılmaz; dropdown seçili yazı kadar', () => {
+  const k = oku('kure.js');
+  assert.ok((k.match(/gizliUlkeler/g) || []).length >= 4);
+  assert.match(k, /function ulkeyiAc\(ad\) \{\s*if \(gizliUlkeler\.has\(ad\)\) return;/);
+  assert.match(css, /\.secici \{[^}]*field-sizing: content/);
+});
+
+test('aramadan özellikle istenen ülke, filtre gizlese de kürede açılır', () => {
+  assert.match(oku('kure.js'), /bekleyenUlke = ulke \|\| null;\s*if \(ulke\) gizliUlkeler\.delete\(ulke\);/);
+});

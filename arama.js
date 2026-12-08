@@ -15,13 +15,15 @@
   // il ekranında filtre görünmediği için orada bütün gezilerde aranır.
   const onbellek = new Map();
   function dizin() {
-    let filtre = document.body.classList.contains('il-modu') ? 'tum' : document.body.dataset.filtre || 'tum';
+    const ilde = document.body.classList.contains('il-modu');
+    let filtre = ilde ? 'tum' : document.body.dataset.filtre || 'tum';
+    const sinif = ilde ? 'tum' : document.body.dataset.sinif || 'tum';
     const kure = location.protocol !== 'file:' && KURE.destekleniyor();
     if (filtre === 'yurt-disi' && !kure) filtre = 'tum'; // küre sonradan bozulduysa arama boş kalmasın
-    const anahtar = `${filtre}|${kure}`;
+    const anahtar = `${filtre}|${sinif}|${kure}`;
     if (!onbellek.has(anahtar)) {
-      onbellek.set(anahtar, aramaDizini(filtreliGeziler(GEZILER, filtre),
-        kure ? filtreliYurtdisi(YURTDISI_GEZILER, filtre) : [], ilAdlari));
+      onbellek.set(anahtar, aramaDizini(filtreliGeziler(GEZILER, filtre, sinif),
+        kure ? filtreliYurtdisi(YURTDISI_GEZILER, filtre, sinif) : [], ilAdlari));
     }
     return onbellek.get(anahtar);
   }

@@ -134,7 +134,8 @@
     document.body.classList.toggle('il-modu', ilde);
     if (bolge) { bolgeVurgula(uzerindeki, false); uzerindeki = null; }
     // Bölge açıkken yalnızca o bölgedeki, filtre seçiliyse (filtre.js) yalnızca o türde gezisi olan illerin etiketi görünür.
-    const filtrede = new Set(filtreliGeziler(GEZILER, document.body.dataset.filtre || 'tum').map(g => g.plaka));
+    const filtrede = new Set(filtreliGeziler(GEZILER, document.body.dataset.filtre || 'tum',
+      document.body.dataset.sinif || 'tum').map(g => g.plaka));
     for (const g of ilEtiketleri.children) {
       const p = Number(g.dataset.plaka);
       g.classList.toggle('gizli', (!!bolge && bolgeBul(p) !== bolge) || !filtrede.has(p));

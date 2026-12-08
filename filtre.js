@@ -9,6 +9,16 @@
   yurtdisiDugmesi.hidden = !kureVar();
   document.body.dataset.filtre = 'tum';
 
+  // Sınıf dropdown'u: aynı 'filtre' olayı; harita, arama ve küre menüsü body[data-sinif]'i okur.
+  const sinifSecimi = document.getElementById('sinif-secimi');
+  sinifSecimi.value = 'tum'; // tarayıcı eski seçimi geri getirmesin
+  document.body.dataset.sinif = 'tum';
+  sinifSecimi.addEventListener('change', () => {
+    document.body.dataset.sinif = sinifSecimi.value;
+    sinifSecimi.classList.toggle('secili', sinifSecimi.value !== 'tum');
+    document.dispatchEvent(new CustomEvent('filtre', { detail: document.body.dataset.filtre }));
+  });
+
   satir.addEventListener('click', e => {
     const d = e.target.closest('button[data-filtre]');
     if (!d) return;

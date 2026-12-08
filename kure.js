@@ -394,6 +394,7 @@ void main() {
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     return a;
   }
+  const menuKartlari = [];
   for (const g of yurtdisi) {
     // Soldaki listede yalnızca ad ve ülkeler; tıklayınca küre geziye döner. Ayrıntı: ülkeye tıklayınca sağdaki kartta.
     const kart = el('article', 'kure-kart');
@@ -410,6 +411,7 @@ void main() {
     kart.addEventListener('click', goster);
     kart.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goster(); } });
     menuListe.appendChild(kart);
+    menuKartlari.push({ g, kart });
     for (const u of g.ulkeler) {
       if (isaretler.some(i => i.ad === u.ad)) continue;
       const isaret = el('div', `kure-isaret kure-isaret--ulke kure-isaret--${u.yon}`);
@@ -432,6 +434,22 @@ void main() {
       }
     }
   }
+  // Haritadaki filtreler (filtre.js: tür ve sınıf) soldaki listeyi de süzer.
+  const menuBos = el('p', 'kure-menu-bos', 'Bu seçimde yurt dışı gezi yok');
+  menuListe.appendChild(menuBos);
+  const gizliUlkeler = new Set(); // seçime uyan gezisi olmayan ülkeler: işaretleri ve kartları kürede açılmaz
+  function menuyuSuz() {
+    const uyan = GEZI.filtreliYurtdisi(yurtdisi, document.body.dataset.filtre || 'tum', document.body.dataset.sinif || 'tum');
+    for (const m of menuKartlari) m.kart.hidden = !uyan.includes(m.g);
+    menuBos.hidden = uyan.length > 0;
+    gizliUlkeler.clear();
+    for (const g of yurtdisi) for (const u of g.ulkeler) gizliUlkeler.add(u.ad);
+    for (const g of uyan) for (const u of g.ulkeler) gizliUlkeler.delete(u.ad);
+    for (const ad of gizliUlkeler) acikUlkeler.delete(ad);
+  }
+  menuyuSuz();
+  document.addEventListener('filtre', menuyuSuz);
+
   // Sağdaki bilgi kartı: kürede ülkeye (etikete ya da toprağına) tıklayınca o gezinin ayrıntısı.
   function bilgiKartiniDoldur(g, ulke) {
     const parcalar = [];
@@ -452,7 +470,7 @@ void main() {
     if (ulke.sehirler && ulke.sehirler.length) {
       parcalar.push(el('p', 'kure-sehirler', `${ulke.ad}: ${ulke.sehirler.map(s => s.ad).join(', ')}`));
     }
-    parcalar.push(el('p', 'gezi-bilgi', `${g.tur} · ${g.hafta}. hafta`), el('p', 'gezi-bilgi', `${g.sinif}. sınıf · ${g.ders}`));
+    parcalar.push(el('p', 'gezi-bilgi', `${g.tur} · ${g.hafta}. hafta`), el('p', 'gezi-bilgi', `${GEZI.sinifYazisi(g.sinif)} · ${g.ders}`));
     const amac = el('p', 'kure-amac');
     amac.append(el('strong', null, 'Amaç: '), g.amac);
     const anahtarlar = el('ul', 'anahtarlar');
@@ -462,6 +480,7 @@ void main() {
   }
 
   function ulkeyiAc(ad) {
+    if (gizliUlkeler.has(ad)) return;
     const g = yurtdisi.find(x => x.ulkeler.some(u => u.ad === ad));
     if (!g) return;
     const ulke = g.ulkeler.find(u => u.ad === ad);
@@ -504,6 +523,7 @@ void main() {
     menu.hidden = !yurtdisi.length;
     bitti = false; etkilesimli = true; kullanici = false; gorunum = null; hiz = { x: 0, y: 0 }; ucusHedefi = null;
     bekleyenUlke = ulke || null;
+    if (ulke) gizliUlkeler.delete(ulke); // aramadan özellikle istendi: filtre gizlese de açılsın
     boyutla();
     const bekleme = performance.now();
     (function bekle() {
@@ -537,7 +557,7 @@ void main() {
           turkiyeEtiketi.style.transform = `translate(${e.x}px, ${e.y}px) translate(-50%, -50%) scale(${olcek})`;
           for (const i of isaretler) {
             const p = noktaKonumu(i.lon, i.lat, gorunum, cx, cy);
-            i.el.hidden = !p.gorunur || (i.ulke && !acikUlkeler.has(i.ulke));
+            i.el.hidden = !p.gorunur || (i.ulke && !acikUlkeler.has(i.ulke)) || gizliUlkeler.has(i.ulke || i.ad);
             i.el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${olcek})`;
           }
         } catch (e) { return kapat(); }

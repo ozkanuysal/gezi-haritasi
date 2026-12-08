@@ -180,6 +180,16 @@ body.il-modu .filtreler { display: none; }
 }
 .filtreler button[aria-pressed="true"] { background: #002d72; border-color: #002d72; color: #fff; }
 .filtreler button[hidden] { display: none; }
+/* Sınıf dropdown'u (filtre.js): düğmelerle aynı görünüm, sağda ok. */
+.secici {
+  font: inherit; font-size: .95rem; font-weight: 600; padding: 6px 36px 6px 14px; border-radius: 999px;
+  border: 1px solid var(--kenar); color: var(--yazi); cursor: pointer; appearance: none; -webkit-appearance: none;
+  field-sizing: content; /* genişlik seçili yazı kadar (en uzun seçenek kadar değil) */
+  background: var(--kutu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f2937' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+.secici.secili { background: #002d72 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; border-color: #002d72; color: #fff; }
+.secici option, .secici optgroup { background: #fff; color: var(--yazi); }
+.kure-menu-bos { margin: 4px 2px; color: var(--soluk-yazi); font-size: .9rem; }
 .arama-secenek { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .arama-secenek.vurgulu { background: #002d72; color: #fff; }
 .arama-secenek.vurgulu .arama-yan { color: #dbe4f3; }
@@ -298,6 +308,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
   .kure-kart:hover { background: #eef3fb; border-color: #9fb3d6; }
   .arama-secenek:not(.vurgulu):hover { background: #e2dccd; }
   .filtreler button[aria-pressed="false"]:hover { background: #e2dccd; }
+  .secici:not(.secili):hover { background-color: #e2dccd; }
   .ilce:hover { filter: brightness(.88); }
   #svg-turkiye-haritasi.bolge-acik g[data-bolge]:hover path { filter: brightness(.85); }
 }

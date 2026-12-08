@@ -1,8 +1,9 @@
 :root {
-  --zemin: #e8e3d6; /* kum: krem çok beyazdı */
+  --zemin: #ddd5c3; /* koyu kum: krem ve beyaz çok parlaktı */
+  --kutu: #ece6d9; /* il ekranı kutuları ve düğmeler (beyaz yerine) */
   --yazi: #1f2937;
   --soluk-yazi: #6b7280;
-  --kenar: #e5e1d6;
+  --kenar: #d3cab6;
 }
 
 * { box-sizing: border-box; }
@@ -131,7 +132,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 #geri {
   font: inherit; font-weight: 600;
   padding: 8px 14px; border-radius: 999px;
-  border: 1px solid var(--kenar); background: #fff; color: var(--yazi);
+  border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi);
   cursor: pointer;
 }
 
@@ -182,7 +183,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
 .il-harita-kutusu {
   position: sticky; top: 12px; height: calc(100vh - 150px); min-height: 360px; /* harita hep bütün görünür */
   display: flex; align-items: center;
-  background: #fff; border: 1px solid var(--kenar); border-radius: 12px; padding: 8px;
+  background: var(--kutu); border: 1px solid var(--kenar); border-radius: 12px; padding: 8px;
 }
 .il-haritasi { display: block; width: 100%; height: 100%; }
 .ilce {
@@ -209,7 +210,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
 
 .gezi-kartlari { display: flex; flex-direction: column; gap: 16px; }
 .gezi-karti {
-  background: #fff; border: 1px solid var(--kenar); border-radius: 12px; padding: 16px;
+  background: var(--kutu); border: 1px solid var(--kenar); border-radius: 12px; padding: 16px;
   transition: box-shadow .3s;
 }
 .gezi-karti.vurgu { box-shadow: 0 0 0 3px #002d72; }
@@ -236,7 +237,7 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
 .kart {
   display: inline-flex; flex-direction: column; gap: 2px;
   margin-left: auto; padding: 8px 16px;
-  background: #fff; border: 1px solid var(--kenar); border-radius: 12px;
+  background: var(--kutu); border: 1px solid var(--kenar); border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
 }
 .kart[hidden] { display: none; }

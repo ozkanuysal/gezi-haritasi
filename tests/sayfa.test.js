@@ -242,6 +242,12 @@ test('site hep açık renkli: Dark Reader kilidi ve yalnızca açık renk şemas
   assert.match(bas, /<meta name="color-scheme" content="only light">/);
 });
 
-test('zemin kum tonu: krem çok beyazdı (kullanıcı seçimi 2026-12-08)', () => {
-  assert.match(css, /--zemin: #e8e3d6;/);
+test('zemin koyu kum, kutular kum: krem ve beyaz çok parlaktı (kullanıcı seçimi 2026-12-08)', () => {
+  assert.match(css, /--zemin: #ddd5c3;/);
+  assert.match(css, /--kutu: #ece6d9;/);
+  assert.match(css, /--kenar: #d3cab6;/);
+  for (const secici of ['#geri {', '.il-harita-kutusu {', '.gezi-karti {', '.kart {']) {
+    const kural = css.slice(css.indexOf(secici), css.indexOf('}', css.indexOf(secici)));
+    assert.match(kural, /background: var\(--kutu\)/, secici + ' kum kutu rengi değil');
+  }
 });

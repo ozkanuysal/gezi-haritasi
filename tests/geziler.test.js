@@ -42,3 +42,8 @@ test('Konya gezisi tablodaki değerlerle', () => {
   assert.equal(g.fotograf.yazar, 'Niels Elgaard Larsen');
   assert.equal(g.fotograf.lisans, 'CC BY-SA 3.0');
 });
+
+test('katılım (2026-12-08): İstanbul zorunlu, Konya opsiyonel', () => {
+  assert.equal(GEZILER.find(x => x.plaka === 34).zorunlu, true);
+  assert.equal(GEZILER.find(x => x.plaka === 42).zorunlu, false);
+});

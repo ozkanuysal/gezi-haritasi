@@ -5,6 +5,7 @@ const GEZILER = [
     plaka: 34,
     mekan: 'Santral İstanbul',
     tur: 'Şehir içi',
+    zorunlu: true, // kartta "Zorunlu" etiketi (false: "Opsiyonel"; yazılmazsa etiket yok)
     hafta: 18, // okul yılının haftası
     sinif: 4,
     ders: 'Fen Bilimleri',
@@ -27,6 +28,7 @@ const GEZILER = [
     plaka: 42,
     mekan: 'Mevlânâ Müzesi', // tabloda "Konya Gezisi"; kullanıcı mekân adını istedi
     tur: 'Şehir dışı',
+    zorunlu: false,
     hafta: 30, // tabloda "W30"
     sinif: 6,
     ders: 'Sosyal Bilgiler',

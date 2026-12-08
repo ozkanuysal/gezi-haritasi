@@ -89,8 +89,10 @@ const IL_EKRANI = (function () {
         baglanti(g.fotograf.lisans, g.fotograf.lisansUrl));
       k.append(kutu, kaynak);
     }
-    k.append(el('h3', null, g.mekan),
-      el('p', 'gezi-bilgi', `${g.tur} · ${g.hafta}. hafta`),
+    k.append(el('h3', null, g.mekan));
+    const katilim = GEZI.katilimEtiketi(g); // Zorunlu / Opsiyonel
+    if (katilim) k.append(el('span', `katilim katilim--${katilim.toLowerCase()}`, katilim));
+    k.append(el('p', 'gezi-bilgi', `${g.tur} · ${g.hafta}. hafta`),
       el('p', 'gezi-bilgi', `${g.sinif}. sınıf · ${g.ders}`),
       el('h4', null, 'Anahtar kelimeler'));
     const anahtarlar = el('ul', 'anahtarlar');

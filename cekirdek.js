@@ -87,6 +87,11 @@ const GEZI = (function () {
       .replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
+  // Gezinin katılım etiketi: zorunlu: true → 'Zorunlu', false → 'Opsiyonel', yazılmamışsa yok.
+  function katilimEtiketi(g) {
+    return g.zorunlu === true ? 'Zorunlu' : g.zorunlu === false ? 'Opsiyonel' : null;
+  }
+
   const hedefAnahtari = h => h.tur === 'il' ? `il:${h.plaka}` : `yd:${h.baslik}`;
 
   // Aranabilen kelimeler: her biri açacağı gezilerle (hedefler). Aynı kelime iki gezideyse tek terimde birleşir.
@@ -101,12 +106,12 @@ const GEZI = (function () {
     };
     for (const g of gezilerListesi) {
       const il = ilAdlari[g.plaka] || '';
-      const hedef = { tur: 'il', plaka: g.plaka, baslik: g.mekan, alt: `${il} · ${g.sinif}. sınıf · ${g.ders}` };
+      const hedef = { tur: 'il', plaka: g.plaka, baslik: g.mekan, alt: [il, `${g.sinif}. sınıf`, g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') };
       for (const k of [...g.anahtarKelimeler, g.mekan, il]) ekle(k, hedef);
     }
     for (const g of yurtdisi) {
       const hedef = ulke => ({ tur: 'yurtdisi', ulke, baslik: g.ad,
-        alt: `${g.ulkeler.map(u => u.ad).join(' · ')} · ${g.sinif}. sınıf · ${g.ders}` });
+        alt: [...g.ulkeler.map(u => u.ad), `${g.sinif}. sınıf`, g.ders, katilimEtiketi(g)].filter(Boolean).join(' · ') });
       // Önce ülke ve şehirler: "hollanda" yazınca gezinin adındaki Almanya değil, Hollanda açılsın.
       for (const u of g.ulkeler) {
         ekle(u.ad, hedef(u.ad));
@@ -140,7 +145,7 @@ const GEZI = (function () {
   return {
     bolgeBul, ilAdiSade, hashtenBolge, sonrakiDurum, kutuBirlestir, etiketYeri,
     ilGezileri, ilEkraniMi, hashtenDurum, durumdanHash, projeksiyon,
-    sadelestir, aramaDizini, oneriler, aramaSonucu,
+    sadelestir, aramaDizini, oneriler, aramaSonucu, katilimEtiketi,
   };
 })();
 

@@ -14,7 +14,7 @@ test('sadelestir: büyük harf, şapka, Türkçe harfler ve işaretler fark etme
 
 test('anahtar kelime tek geziyi bulur: pil → Santral İstanbul', () => {
   assert.deepEqual(ara('pil'), [
-    { tur: 'il', plaka: 34, baslik: 'Santral İstanbul', alt: 'İstanbul · 4. sınıf · Fen Bilimleri' },
+    { tur: 'il', plaka: 34, baslik: 'Santral İstanbul', alt: 'İstanbul · 4. sınıf · Fen Bilimleri · Zorunlu' },
   ]);
   assert.deepEqual(ara('elektrik').map(h => h.plaka), [34]);
 });
@@ -58,4 +58,13 @@ test('öneriler: içerenler, önce bununla başlayanlar, en çok 8', () => {
 test('öneri kendi gezisine gider: "kültürel miras" yalnızca Konya', () => {
   const t = oneriler('kültürel miras', dizin).find(x => x.metin === 'kültürel miras');
   assert.deepEqual(t.hedefler.map(h => h.plaka), [42]);
+});
+
+test('katılım etiketi: zorunlu, opsiyonel, belirtilmemişse yok', () => {
+  const { katilimEtiketi } = require('../cekirdek.js');
+  assert.equal(katilimEtiketi({ zorunlu: true }), 'Zorunlu');
+  assert.equal(katilimEtiketi({ zorunlu: false }), 'Opsiyonel');
+  assert.equal(katilimEtiketi({}), null);
+  assert.match(ara('mevlana')[0].alt, / · Opsiyonel$/);
+  assert.match(ara('amsterdam')[0].alt, /Matematik & Sanat$/); // yurt dışı için henüz belirtilmedi
 });

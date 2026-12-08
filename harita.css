@@ -248,6 +248,10 @@ body.il-modu main { max-width: 1600px; } /* il ekranında harita için daha geni
 .foto-kaynak a { color: inherit; }
 .gezi-karti h3 { margin: 14px 0 6px; font-size: 1.35rem; color: #002d72; }
 .gezi-bilgi { margin: 2px 0; font-weight: 600; }
+/* Katılım etiketi: geziler.js / yurtdisi.js'te zorunlu: true → Zorunlu, false → Opsiyonel. */
+.katilim { display: inline-block; margin: 0 0 6px; padding: 3px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; color: #fff; }
+.katilim--zorunlu { background: #b42318; }
+.katilim--opsiyonel { background: #2f7d4f; }
 .gezi-karti h4 {
   margin: 16px 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
   color: var(--soluk-yazi);

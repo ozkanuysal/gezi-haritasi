@@ -297,3 +297,13 @@ test('arama: küre açılamazsa ekran ve kutu olduğu gibi kalır, mesaj çıkar
   assert.match(a, /if \(!KURE\.ac\(h\.ulke\)\) return mesaj\('Küre şu an açılamıyor, biraz sonra yeniden dene'\);/);
   assert.ok(a.indexOf('KURE.ac(h.ulke)') < a.indexOf("location.hash = ''"), 'adres küre açılmadan siliniyor');
 });
+
+test('kartlarda katılım etiketi: il ekranı ve küre bilgi kartı', () => {
+  for (const f of ['il-ekrani.js', 'kure.js']) {
+    const k = oku(f);
+    assert.match(k, /katilimEtiketi\(g\)/, f);
+    assert.match(k, /katilim katilim--\$\{/, f);
+  }
+  assert.match(css, /\.katilim--zorunlu \{/);
+  assert.match(css, /\.katilim--opsiyonel \{/);
+});

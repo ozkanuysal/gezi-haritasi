@@ -445,7 +445,10 @@ void main() {
         baglanti(g.fotograf.lisans, g.fotograf.lisansUrl));
       parcalar.push(kutu, kaynak);
     }
-    parcalar.push(el('h3', null, g.ad), el('p', 'kure-ulkeler', g.ulkeler.map(u => u.ad).join(' · ')));
+    parcalar.push(el('h3', null, g.ad));
+    const katilim = GEZI.katilimEtiketi(g); // Zorunlu / Opsiyonel (yurtdisi.js'te zorunlu: true/false)
+    if (katilim) parcalar.push(el('span', `katilim katilim--${katilim.toLowerCase()}`, katilim));
+    parcalar.push(el('p', 'kure-ulkeler', g.ulkeler.map(u => u.ad).join(' · ')));
     if (ulke.sehirler && ulke.sehirler.length) {
       parcalar.push(el('p', 'kure-sehirler', `${ulke.ad}: ${ulke.sehirler.map(s => s.ad).join(', ')}`));
     }

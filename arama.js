@@ -15,8 +15,9 @@
   // il ekranında filtre görünmediği için orada bütün gezilerde aranır.
   const onbellek = new Map();
   function dizin() {
-    const filtre = document.body.classList.contains('il-modu') ? 'tum' : document.body.dataset.filtre || 'tum';
+    let filtre = document.body.classList.contains('il-modu') ? 'tum' : document.body.dataset.filtre || 'tum';
     const kure = location.protocol !== 'file:' && KURE.destekleniyor();
+    if (filtre === 'yurt-disi' && !kure) filtre = 'tum'; // küre sonradan bozulduysa arama boş kalmasın
     const anahtar = `${filtre}|${kure}`;
     if (!onbellek.has(anahtar)) {
       onbellek.set(anahtar, aramaDizini(filtreliGeziler(GEZILER, filtre),

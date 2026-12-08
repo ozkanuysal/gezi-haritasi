@@ -333,3 +333,11 @@ test('filtre: harita etiketleri, arama ve küre seçime uyar', () => {
   assert.match(f, /KURE\.ac\(\)/);
   assert.match(f, /location\.protocol !== 'file:' && KURE\.destekleniyor\(\)/);
 });
+
+// İnceleme (2026-12-08): küre açılamazsa Yurt dışı seçili kalıp sayfayı boş bırakmasın
+test('filtre: küre açılamazsa seçim ve ekran değişmez; arama yurt dışında küre yoksa hepsine döner', () => {
+  const f = oku('filtre.js'), a = oku('arama.js');
+  assert.match(f, /if \(!kureVar\(\) \|\| !KURE\.ac\(\)\)/);
+  assert.ok(f.indexOf('KURE.ac()') < f.indexOf("location.hash = ''"), 'adres küre açılmadan siliniyor');
+  assert.match(a, /filtre === 'yurt-disi' && !kure/);
+});
